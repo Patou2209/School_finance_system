@@ -151,7 +151,7 @@ perception.get('/registre', async (c) => {
 
   // 1) Liste des élèves de la classe
   const { results: baseStudents } = await db
-    .prepare(`SELECT st.id, st.nom, st.post_nom, st.prenom, st.matricule, st.categorie, cl.name as class_name
+    .prepare(`SELECT st.id, st.nom, st.post_nom, st.prenom, st.sexe, st.matricule, st.categorie, cl.name as class_name
               FROM students st JOIN classes cl ON cl.id = st.class_id
               WHERE st.class_id = ? AND st.active = 1
               ORDER BY st.nom ASC, st.post_nom ASC`)
@@ -483,7 +483,7 @@ perception.get('/search-students', async (c) => {
 
   if (user.role === 'percepteur') {
     query = `
-      SELECT st.id, st.nom, st.post_nom, st.prenom, st.matricule, st.categorie,
+      SELECT st.id, st.nom, st.post_nom, st.prenom, st.sexe, st.matricule, st.categorie,
              cl.id as class_id, cl.name as class_name, cl.option as class_option
       FROM students st
       JOIN classes cl ON cl.id = st.class_id
@@ -495,7 +495,7 @@ perception.get('/search-students', async (c) => {
     binds = [user.uid, user.school_id, like, like, like, like, like]
   } else {
     query = `
-      SELECT st.id, st.nom, st.post_nom, st.prenom, st.matricule, st.categorie,
+      SELECT st.id, st.nom, st.post_nom, st.prenom, st.sexe, st.matricule, st.categorie,
              cl.id as class_id, cl.name as class_name, cl.option as class_option
       FROM students st
       JOIN classes cl ON cl.id = st.class_id
@@ -691,7 +691,7 @@ perception.get('/debts', async (c) => {
   }
 
   let query = `
-    SELECT st.id as student_id, st.nom, st.post_nom, st.prenom, st.matricule, st.categorie, cl.id as class_id, cl.name as class_name,
+    SELECT st.id as student_id, st.nom, st.post_nom, st.prenom, st.sexe, st.matricule, st.categorie, cl.id as class_id, cl.name as class_name,
       ${FEE_FOR_STUDENT_SQL} as fee_amount,
       COALESCE((SELECT SUM(p.montant) FROM payments p WHERE p.student_id = st.id AND p.trimester_id = ? AND p.cancelled = 0), 0) as total_paid
     FROM students st

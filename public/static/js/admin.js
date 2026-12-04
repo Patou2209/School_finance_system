@@ -28,7 +28,7 @@ async function init() {
   populateDebtSelectors()
   populateBudgetSelectors()
   buildReportTabs()
-  setupStudentSearch({ inputId: 'student-search-input', resultsId: 'student-search-results', trimesterSelectId: 'perc-summary-trimester' })
+  setupStudentSearch({ inputId: 'student-search-input', resultsId: 'student-search-results', trimesterSelectId: 'perc-summary-trimester', adminActions: true })
 }
 
 function setupTabs() {
@@ -555,6 +555,16 @@ function populateStudentClassFilter() {
 }
 
 let studentsCache = []
+
+// Ajoute/met à jour dans le cache les élèves issus de la recherche rapide
+// (nécessaire pour les modales Modifier / Catégorie / Transférer)
+function registerSearchedStudents(list) {
+  list.forEach(st => {
+    const i = studentsCache.findIndex(x => x.id === st.id)
+    if (i >= 0) studentsCache[i] = { ...studentsCache[i], ...st }
+    else studentsCache.push(st)
+  })
+}
 
 async function loadStudents() {
   const classId = document.getElementById('students-class-filter').value

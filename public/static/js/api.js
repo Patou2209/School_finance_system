@@ -117,7 +117,7 @@ async function doLogout() {
    Nécessite sur la page : showPayModal(), showStudentReceipts(), categoryBadge()
    et un <select> de trimestre dont l'id est passé en paramètre.
 ---------------------------------------------------------------------------- */
-function setupStudentSearch({ inputId, resultsId, trimesterSelectId }) {
+function setupStudentSearch({ inputId, resultsId, trimesterSelectId, adminActions = false }) {
   const input = document.getElementById(inputId)
   const resultsBox = document.getElementById(resultsId)
   if (!input || !resultsBox) return
@@ -138,8 +138,10 @@ function setupStudentSearch({ inputId, resultsId, trimesterSelectId }) {
           return
         }
         const trimesterId = document.getElementById(trimesterSelectId)?.value || ''
+        // Admin : rendre les élèves trouvés disponibles pour les modales Modifier/Catégorie/Transférer
+        if (adminActions && typeof registerSearchedStudents === 'function') registerSearchedStudents(students)
         resultsBox.innerHTML = students.map(s => `
-          <div class="search-result-item">
+          <div class="search-result-item" style="${adminActions ? 'flex-wrap:wrap;row-gap:6px' : ''}">
             <div class="min-w-0">
               <p class="font-semibold text-slate-800 text-sm truncate">${escapeHtml(s.nom)} ${escapeHtml(s.post_nom)} ${escapeHtml(s.prenom || '')}</p>
               <p class="text-xs text-slate-500">${escapeHtml(s.class_name)}${s.class_option ? ' — ' + escapeHtml(s.class_option) : ''} ${typeof categoryBadge === 'function' ? categoryBadge(s.categorie) : ''}</p>
@@ -148,6 +150,13 @@ function setupStudentSearch({ inputId, resultsId, trimesterSelectId }) {
               <button onclick="hideStudentSearch('${resultsId}'); showStudentReceipts(${s.id}, '${escapeHtml(s.nom)} ${escapeHtml(s.post_nom)}', ${trimesterId})" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded text-xs font-semibold" title="Situation & reçus"><i class="fas fa-receipt"></i></button>
               <button onclick="hideStudentSearch('${resultsId}'); showPayModal(${s.id}, '${escapeHtml(s.nom)} ${escapeHtml(s.post_nom)}', ${trimesterId})" class="bg-green-600 hover:bg-green-700 text-white px-2.5 py-1.5 rounded text-xs font-semibold"><i class="fas fa-hand-holding-dollar mr-1"></i>Percevoir</button>
             </div>
+            ${adminActions ? `
+            <div class="w-full flex flex-wrap items-center gap-3 pt-1.5 border-t border-slate-100 whitespace-nowrap">
+              <button onclick="hideStudentSearch('${resultsId}'); showEditStudentModal(${s.id})" class="text-amber-600 hover:underline text-xs font-semibold"><i class="fas fa-pen"></i> Modifier</button>
+              <button onclick="hideStudentSearch('${resultsId}'); showEditStudentCategoryModal(${s.id}, '${escapeHtml(s.nom)} ${escapeHtml(s.post_nom)}', '${s.categorie || 'normal'}')" class="text-blue-600 hover:underline text-xs font-semibold"><i class="fas fa-tag"></i> Catégorie</button>
+              <button onclick="hideStudentSearch('${resultsId}'); showTransferStudentModal(${s.id}, '${escapeHtml(s.nom)} ${escapeHtml(s.post_nom)}', ${s.class_id})" class="text-purple-600 hover:underline text-xs font-semibold"><i class="fas fa-exchange-alt"></i> Transférer</button>
+              <button onclick="hideStudentSearch('${resultsId}'); deleteStudent(${s.id})" class="text-red-600 hover:underline text-xs font-semibold" title="Supprimer l'élève"><i class="fas fa-trash"></i></button>
+            </div>` : ''}
           </div>`).join('')
         resultsBox.classList.remove('hidden')
       } catch (e) { hide() }
